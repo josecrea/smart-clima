@@ -75,7 +75,7 @@
 .sc-salon.sc-calienta .sc-chip-dentro b { color: #c4561c; }
 .sc-fase { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .75rem; margin-top: .75rem; font-size: .88rem; font-weight: 600; color: var(--gris); }
 .sc-fase-barra { height: 8px; border-radius: 99px; background: #edf1f3; overflow: hidden; }
-.sc-fase-barra i { display: block; height: 100%; width: 0; background: var(--aire); border-radius: inherit; transition: width .25s linear, background .4s; }
+.sc-fase-barra i { display: block; height: 100%; width: 100%; background: var(--aire); border-radius: inherit; transform: scaleX(0); transform-origin: left; transition: transform .25s linear, background .4s; }
 .sc-fase[data-fase="corte"] .sc-fase-barra i { background: var(--sol); }
 .sc-fase[data-fase="apagado"] .sc-fase-barra i { background: #c4561c; }
 .sc-fase span { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -724,7 +724,7 @@
       }
     }
     fase.dataset.fase = f;
-    dBarra.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    dBarra.style.transform = 'scaleX(' + Math.min(1, Math.max(0, pct / 100)) + ')';
     dFase.textContent = txt;
     dAhorro.textContent = fmt(kwh, 3) + ' kWh · ' + fmt(kwh * EUR_KWH, 2) + ' €';
   }
