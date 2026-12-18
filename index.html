@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Clima: el aire se apaga si dejan la terraza abierta · #Okservice.es</title>
+<meta name="description" content="Para vivienda vacacional en Tenerife sur. Sensor en la puerta y relé en el aire, panel web y avisos. 149 € de instalación y 6,90 €/mes. Instalador autorizado nº 25094.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://josecrea.github.io/smart-clima/">
+<meta name="theme-color" content="#1f6f8b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="#Okservice.es">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Smart Clima: el aire se apaga si dejan la terraza abierta · #Okservice.es">
+<meta property="og:description" content="Para vivienda vacacional en Tenerife sur. Sensor en la puerta y relé en el aire, panel web y avisos. 149 € de instalación y 6,90 €/mes. Instalador autorizado nº 25094.">
+<meta property="og:url" content="https://josecrea.github.io/smart-clima/">
+<link rel="icon" href="assets/img/logo-okservice.png">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/assistant-latin.woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.min.css">
+<style>
+/* Smart Clima — estilos propios de la página. Hereda de site.min.css la fuente, la cabecera, el pie y .btn. */
+.sc {
+  --aire: #1f6f8b;
+  --aire-suave: #e4f0f4;
+  --sol: #f5a623;
+  --calle: #fbeed3;
+  --tinta: #0f1923;
+  --gris: #5b6672;
+  --linea: rgba(15, 25, 35, 0.12);
+  color: var(--tinta);
+}
+.sc-wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+.sc h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.3rem); line-height: 1.06; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 1rem; max-width: 17ch; }
+.sc h2 { font-size: clamp(1.55rem, 1.2rem + 1.3vw, 2.25rem); line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 1.25rem; max-width: 26ch; }
+.sc h3 { font-size: 1.15rem; margin: 0 0 .75rem; }
+.sc p, .sc li { max-width: 68ch; line-height: 1.6; }
+
+.sc-hero { padding: clamp(2rem, 5vw, 4.5rem) 0 clamp(2.5rem, 6vw, 5rem); background: linear-gradient(180deg, var(--aire-suave), #fffef7 70%); }
+.sc-hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.sc-marca { color: var(--aire); font-weight: 700; margin: 0 0 .75rem; }
+.sc-entradilla { font-size: var(--text-lg, 1.25rem); color: #212529; margin: 0 0 1.5rem; }
+.sc-acciones { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; }
+.sc-enlace { color: var(--tinta); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 2px; text-decoration-color: var(--sol); }
+.sc-enlace:hover { text-decoration-color: var(--tinta); }
+.sc-nota { color: var(--gris); font-size: .95rem; margin-top: 1.25rem; }
+
+/* demo */
+.sc-demo { margin: 0; background: #fff; border: 1px solid var(--linea); border-radius: 18px; padding: 1.1rem; box-shadow: 0 18px 40px -24px rgba(31, 111, 139, .45); }
+.sc-demo-cab { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; margin-bottom: .75rem; }
+.sc-reloj { font-weight: 600; font-size: .85rem; color: var(--gris); }
+.sc-salon svg { display: block; width: 100%; height: auto; }
+.sc-suelo { fill: #f7f9fa; stroke: var(--linea); }
+.sc-split rect:first-child { fill: #fff; stroke: #9aa7b2; stroke-width: 1.5; }
+.sc-rejilla { fill: #c9d3da; }
+.sc-led { fill: #3fb36b; transition: fill .3s; }
+.sc-flujo path { fill: none; stroke: var(--aire); stroke-width: 2.5; stroke-linecap: round; opacity: .55; stroke-dasharray: 6 8; animation: sc-sopla 1.2s linear infinite; transition: opacity .4s; }
+.sc-mueble { fill: #e9edf0; }
+.sc-terraza { fill: var(--calle); }
+.sc-sol { fill: var(--sol); opacity: .85; }
+.sc-marco { fill: #9aa7b2; }
+.sc-hoja-fija, .sc-hoja { fill: rgba(31, 111, 139, .18); stroke: #7f95a3; stroke-width: 1.5; }
+.sc-hoja { transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.sc-sensor { fill: #fff; stroke: var(--tinta); stroke-width: 1.2; }
+.sc-salon[data-puerta="abierta"] .sc-hoja { transform: translateY(-62px); }
+.sc-salon[data-aire="off"] .sc-flujo path { opacity: 0; }
+.sc-salon[data-aire="off"] .sc-led { fill: #d0453a; }
+.sc-salon[data-aire="espera"] .sc-flujo path { opacity: 0; }
+.sc-salon[data-aire="espera"] .sc-led { fill: var(--sol); }
+@keyframes sc-sopla { to { stroke-dashoffset: -28; } }
+
+.sc-lecturas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: 1rem 0 .5rem; }
+.sc-lecturas div { background: #f7f9fa; border-radius: 10px; padding: .55rem .7rem; }
+.sc-lecturas dt { font-size: .8rem; color: var(--gris); }
+.sc-lecturas dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; font-size: .98rem; }
+.sc-estado { font-weight: 600; min-height: 3.2em; margin: .5rem 0; }
+.sc-boton { width: 100%; background: var(--aire); color: #fff; border: 0; font-size: 1.05rem; padding: .85rem 1rem; border-radius: 12px; cursor: pointer; font-weight: 700; }
+.sc-boton:hover { background: #185a71; }
+.sc-boton:focus-visible, .sc a:focus-visible, .sc summary:focus-visible { outline: 3px solid var(--sol); outline-offset: 3px; }
+.sc-eventos { list-style: none; padding: 0; margin: .85rem 0 0; font-size: .9rem; color: #212529; max-height: 7.5rem; overflow: auto; }
+.sc-eventos li { padding: .3rem 0; border-top: 1px solid var(--linea); font-variant-numeric: tabular-nums; max-width: none; }
+.sc-eventos li:first-child { border-top: 0; }
+.sc-demo-pie { font-size: .8rem; color: var(--gris); margin: .6rem 0 0; }
+
+/* bloques */
+.sc-bloque { padding: clamp(2.75rem, 6vw, 5rem) 0; }
+.sc-bloque-claro { background: #faf8ec; }
+.sc-pasos { counter-reset: paso; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 0 0 2rem; }
+.sc-pasos li { counter-increment: paso; border-top: 3px solid var(--aire); padding-top: 1rem; }
+.sc-pasos li::before { content: counter(paso); display: block; font-size: 2.4rem; font-weight: 800; color: var(--aire); line-height: 1; margin-bottom: .5rem; }
+.sc-pasos strong { display: block; font-size: 1.12rem; }
+.sc-seguros { padding-left: 1.2rem; display: grid; gap: .4rem; }
+.sc-lista { padding-left: 1.2rem; display: grid; gap: .35rem; }
+.sc-dos { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+
+.sc-panel { background: #fff; border: 1px solid var(--linea); border-radius: 14px; padding: 1rem; }
+.sc-panel-cab { display: flex; align-items: center; gap: .5rem; font-weight: 700; margin-bottom: .75rem; }
+.sc-semaforo { width: .7rem; height: .7rem; border-radius: 50%; background: #3fb36b; }
+.sc-panel-ej { margin-left: auto; font-weight: 600; font-size: .78rem; color: var(--gris); }
+.sc-panel-rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; }
+.sc-panel-rejilla div { background: #f7f9fa; border-radius: 8px; padding: .5rem .6rem; display: grid; }
+.sc-panel-rejilla span, .sc-panel-rejilla small { font-size: .78rem; color: var(--gris); }
+.sc-panel-rejilla b { font-variant-numeric: tabular-nums; }
+.sc-grafica { width: 100%; height: auto; margin-top: .75rem; }
+.sc-grafica polyline { fill: none; stroke: var(--aire); stroke-width: 2; }
+.sc-corte { stroke: var(--sol); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.sc-panel-pie { font-size: .8rem; color: var(--gris); margin: .3rem 0 0; }
+
+.sc-ancho { margin-bottom: 1.25rem; }
+.sc-tabla-scroll { overflow-x: auto; margin-bottom: 1.25rem; }
+.sc-tabla { border-collapse: collapse; min-width: 520px; width: 100%; max-width: 820px; }
+.sc-tabla caption { text-align: left; font-weight: 700; margin-bottom: .5rem; }
+.sc-tabla th, .sc-tabla td { text-align: left; padding: .7rem .8rem; border-bottom: 1px solid var(--linea); }
+.sc-tabla thead th { font-size: .9rem; color: var(--gris); font-weight: 600; }
+.sc-tabla td:last-child { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sc-fuentes { font-size: .88rem; color: var(--gris); }
+.sc-fuentes a { color: inherit; }
+
+.sc-precios { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 1.25rem; align-items: stretch; }
+.sc-precio { background: #fff; border: 1px solid var(--linea); border-radius: 14px; padding: 1.4rem; }
+.sc-precio-principal { border: 2px solid var(--tinta); }
+.sc-precio-flota { background: transparent; border-style: dashed; }
+.sc-cifra { margin: .1rem 0; color: var(--gris); }
+.sc-cifra b { font-size: 2rem; color: var(--tinta); font-variant-numeric: tabular-nums; margin-right: .3rem; }
+.sc-precio .sc-lista { margin-top: 1rem; }
+
+.sc-faq details { border-bottom: 1px solid var(--linea); padding: .9rem 0; max-width: 780px; }
+.sc-faq summary { cursor: pointer; font-weight: 700; font-size: 1.08rem; }
+.sc-faq details p { margin: .6rem 0 0; }
+
+.sc-cierre { background: var(--aire); color: #fff; padding: clamp(2.75rem, 6vw, 4.5rem) 0; }
+.sc-cierre h2 { color: #fff; }
+.sc-cierre .sc-enlace { color: #fff; }
+
+@media (max-width: 900px) {
+  .sc-hero-grid, .sc-dos { grid-template-columns: 1fr; }
+  .sc-pasos, .sc-precios { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .sc-lecturas { grid-template-columns: 1fr; }
+  .sc-panel-rejilla { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-flujo path { animation: none; }
+  .sc-hoja { transition: none; }
+}
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Service",
+   "@id": "https://okservice.es/smart-clima#servicio",
+   "name": "Smart Clima",
+   "serviceType": "Control del aire acondicionado con sensor de puerta",
+   "description": "Para vivienda vacacional en Tenerife sur. Sensor en la puerta y relé en el aire, panel web y avisos. 149 € de instalación y 6,90 €/mes. Instalador autorizado nº 25094.",
+   "url": "https://okservice.es/smart-clima",
+   "provider": {
+    "@id": "https://okservice.es/#electrician"
+   },
+   "areaServed": [
+    {
+     "@type": "City",
+     "name": "Adeje"
+    },
+    {
+     "@type": "City",
+     "name": "Costa Adeje"
+    },
+    {
+     "@type": "City",
+     "name": "Arona"
+    },
+    {
+     "@type": "City",
+     "name": "Los Cristianos"
+    },
+    {
+     "@type": "City",
+     "name": "Playa de Las Américas"
+    },
+    {
+     "@type": "City",
+     "name": "San Miguel de Abona"
+    }
+   ],
+   "offers": [
+    {
+     "@type": "Offer",
+     "name": "Primer aire: instalación",
+     "price": "149.00",
+     "priceCurrency": "EUR"
+    },
+    {
+     "@type": "Offer",
+     "name": "Primer aire: cuota mensual",
+     "price": "6.90",
+     "priceCurrency": "EUR"
+    },
+    {
+     "@type": "Offer",
+     "name": "Aire adicional: instalación",
+     "price": "99.00",
+     "priceCurrency": "EUR"
+    },
+    {
+     "@type": "Offer",
+     "name": "Aire adicional: cuota mensual",
+     "price": "3.90",
+     "priceCurrency": "EUR"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://okservice.es/smart-clima#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "¿Funciona con mi aire?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Con la mayoría de splits. Antes de instalar comprobamos que tu aparato vuelve a encenderse solo cuando recupera la corriente (casi todos lo hacen). Si el tuyo no lo hace, te lo decimos y no lo instalamos."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "¿Y si la puerta es corredera?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Funciona igual. El sensor va en el marco y detecta la hoja que se mueve."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "¿Molesta al huésped?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Puede abrir la terraza para salir un momento sin que pase nada. Solo se corta si se queda abierta más de un minuto, y al cerrar vuelve solo."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "¿Qué pasa si se va internet?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "El aire sigue funcionando con la puerta: esa decisión se toma en el relé, sin internet. Solo dejas de ver el panel hasta que vuelve, y te avisamos si la desconexión dura."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "¿Hace falta obra?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. El relé va en la línea del aire, dentro de una caja o del propio aparato, y el sensor se pega en la puerta. Suele llevar menos de una hora."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "¿Cuánto dura la pila del sensor?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Te avisamos cuando baja, con tiempo para cambiarla. Es una pila de botón de las que venden en cualquier tienda."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#contenido">Ir al contenido</a>
+
+<header class="site-head">
+  <div class="nav-pill">
+    <a class="brand" href="https://okservice.es/" aria-label="#Okservice.es — inicio">
+      <img src="assets/img/logo-okservice.png" alt="#Okservice.es" width="316" height="159">
+    </a>
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a href="https://okservice.es/">Inicio</a>
+      <a href="https://okservice.es/#servicios">Servicios</a>
+      <a href="https://okservice.es/#precios" class="is-optional">Precios</a>
+      <a class="btn btn-accion btn-sm" href="tel:+34679325222">Llamar</a>
+    </nav>
+  </div>
+</header>
+<main id="contenido" class="sc">
+
+<section class="sc-hero">
+  <div class="sc-wrap sc-hero-grid">
+    <div class="sc-hero-texto">
+      <p class="sc-marca">Smart Clima · para vivienda vacacional</p>
+      <h1>El aire se apaga solo cuando el huésped deja la terraza abierta.</h1>
+      <p class="sc-entradilla">Un sensor en la puerta y un relé en la línea del aire. Si la terraza pasa más de un minuto abierta, el aire se apaga; cuando se cierra, vuelve a encenderse. Lo instala un electricista autorizado y lo vigilamos desde nuestro servidor.</p>
+      <div class="sc-acciones">
+        <a class="btn btn-accion" href="https://wa.me/34679325222?text=Hola%2C%20quiero%20Smart%20Clima%20para%20mi%20vivienda%20vacacional">Pedir instalación por WhatsApp</a>
+        <a class="sc-enlace" href="#precio">Ver precio</a>
+      </div>
+      <p class="sc-nota">Instalador autorizado nº 25094 · Tenerife sur</p>
+    </div>
+
+    <figure class="sc-demo" id="demo" aria-labelledby="demo-titulo">
+      <figcaption id="demo-titulo" class="sc-demo-cab">
+        <span>Pruébalo: abre la terraza</span>
+        <span class="sc-reloj" aria-hidden="true">tiempo ×20</span>
+      </figcaption>
+
+      <div class="sc-salon" data-aire="on" data-puerta="cerrada">
+        <svg viewBox="0 0 360 210" role="img" aria-label="Salón con aire acondicionado y puerta corredera de la terraza">
+          <rect x="1" y="1" width="358" height="208" rx="10" class="sc-suelo"/>
+          <!-- split -->
+          <g class="sc-split">
+            <rect x="24" y="22" width="132" height="34" rx="8"/>
+            <rect x="34" y="46" width="112" height="4" rx="2" class="sc-rejilla"/>
+            <circle cx="140" cy="33" r="3" class="sc-led"/>
+          </g>
+          <g class="sc-flujo" aria-hidden="true">
+            <path d="M44 66 q8 18 0 36"/><path d="M74 66 q8 22 0 44"/><path d="M104 66 q8 18 0 36"/><path d="M134 66 q8 22 0 44"/>
+          </g>
+          <!-- sofá -->
+          <rect x="34" y="150" width="150" height="38" rx="10" class="sc-mueble"/>
+          <!-- terraza -->
+          <rect x="262" y="1" width="97" height="208" class="sc-terraza"/>
+          <circle cx="322" cy="44" r="16" class="sc-sol"/>
+          <!-- corredera: hoja fija + hoja móvil -->
+          <rect x="252" y="30" width="10" height="150" rx="3" class="sc-marco"/>
+          <rect x="248" y="30" width="18" height="75" rx="3" class="sc-hoja-fija"/>
+          <rect x="248" y="105" width="18" height="75" rx="3" class="sc-hoja"/>
+          <!-- sensor -->
+          <rect x="244" y="100" width="6" height="12" rx="2" class="sc-sensor"/>
+        </svg>
+      </div>
+
+      <dl class="sc-lecturas" aria-live="polite">
+        <div><dt>Aire</dt><dd id="d-aire">Encendido · 1.020 W</dd></div>
+        <div><dt>Terraza</dt><dd id="d-puerta">Cerrada</dd></div>
+        <div><dt>Ahorrado en la demo</dt><dd id="d-ahorro">0,000 kWh · 0,00 €</dd></div>
+      </dl>
+      <p class="sc-estado" id="d-estado">El huésped está dentro con el aire puesto.</p>
+
+      <button type="button" class="btn sc-boton" id="b-puerta" aria-controls="demo">Abrir la terraza</button>
+
+      <ol class="sc-eventos" id="d-eventos" aria-label="Lo que queda apuntado en el panel"></ol>
+      <p class="sc-demo-pie">Simulación con el tiempo acelerado 20 veces. Calcula el ahorro con 1.020 W y 0,20 €/kWh.</p>
+    </figure>
+  </div>
+</section>
+
+<section class="sc-bloque" aria-labelledby="t-como">
+  <div class="sc-wrap">
+    <h2 id="t-como">Qué pasa en la vivienda</h2>
+    <ol class="sc-pasos">
+      <li><strong>Abren la terraza.</strong> El sensor de la puerta lo detecta, también en correderas. Si la cierran antes de un minuto, no pasa nada.</li>
+      <li><strong>Pasa un minuto.</strong> El relé corta la corriente del aire. Mientras la puerta siga abierta, no enfría la calle.</li>
+      <li><strong>Cierran la terraza.</strong> El aire vuelve a los 5 segundos, y nunca antes de 3 minutos desde el corte, para cuidar el compresor.</li>
+    </ol>
+    <ul class="sc-seguros">
+      <li>Si alguien lo enciende a mano, se respeta.</li>
+      <li>Si el sensor se queda sin pila con la puerta abierta, el aire vuelve a las 2 horas. Nunca se queda apagado para siempre.</li>
+      <li>Tras un corte de luz, el aire vuelve encendido.</li>
+      <li>Funciona sin internet: la decisión se toma en el propio relé. Internet solo hace falta para el panel y los avisos.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sc-bloque sc-bloque-claro" aria-labelledby="t-panel">
+  <div class="sc-wrap sc-dos">
+    <div>
+      <h2 id="t-panel">Lo ves desde el móvil, y te avisamos si algo falla</h2>
+      <p>Cada vivienda tiene su panel web con el estado del aire, la puerta y la pila del sensor, el consumo de hoy y del mes y el ahorro acumulado. Solo recibes un email cuando hay algo que hacer, y una sola vez:</p>
+      <ul class="sc-lista">
+        <li>Pila del sensor baja.</li>
+        <li>Aire encendido más de 12 horas seguidas, por ejemplo en una vivienda vacía.</li>
+        <li>El aire consume pero no enfría como siempre: posible avería antes de que llegue la queja del huésped.</li>
+        <li>La vivienda se ha quedado sin conexión o sin luz.</li>
+        <li>Tensión de la red fuera de lo normal.</li>
+      </ul>
+      <p>El día 1 de cada mes recibes un resumen con los kWh, los euros y los cortes del mes anterior.</p>
+    </div>
+    <div class="sc-panel" role="img" aria-label="Ejemplo del panel de una vivienda con datos inventados">
+      <div class="sc-panel-cab"><span class="sc-semaforo"></span>Apartamento 32 · salón<span class="sc-panel-ej">datos de ejemplo</span></div>
+      <div class="sc-panel-rejilla">
+        <div><span>Aire</span><b>Encendido</b><small>960 W</small></div>
+        <div><span>Terraza</span><b>Cerrada</b><small>hace 14 min</small></div>
+        <div><span>Pila</span><b>92 %</b><small>sensor</small></div>
+        <div><span>Hoy</span><b>6,4 kWh</b><small>1,28 €</small></div>
+        <div><span>Mes</span><b>142 kWh</b><small>28,40 €</small></div>
+        <div><span>Ahorrado</span><b>19,6 kWh</b><small>11 cortes</small></div>
+      </div>
+      <svg class="sc-grafica" viewBox="0 0 300 70" aria-hidden="true">
+        <polyline points="0,60 20,58 40,40 60,22 80,20 100,24 120,62 140,62 160,30 180,24 200,26 220,60 240,28 260,22 280,30 300,58"/>
+        <line x1="120" y1="0" x2="120" y2="70" class="sc-corte"/><line x1="220" y1="0" x2="220" y2="70" class="sc-corte"/>
+      </svg>
+      <p class="sc-panel-pie">Consumo de las últimas 24 h. Las líneas marcan los cortes por la terraza.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sc-bloque" aria-labelledby="t-ahorro">
+  <div class="sc-wrap">
+    <h2 id="t-ahorro">Cuánto ahorra, con números de verdad</h2>
+    <p class="sc-ancho">Depende de tus huéspedes. Un split de apartamento gasta alrededor de 1 kW con la terraza abierta, porque el compresor trabaja sin parar. Estas son nuestras cuentas para un apartamento de Tenerife sur:</p>
+    <div class="sc-tabla-scroll">
+      <table class="sc-tabla">
+        <caption>Ahorro estimado al año</caption>
+        <thead><tr><th scope="col">Huéspedes</th><th scope="col">Terraza abierta con el aire puesto</th><th scope="col">Ahorro al año</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Cuidadosos</th><td>media hora al día, medio año</td><td>unos 9 €</td></tr>
+          <tr><th scope="row">Normales</th><td>1 hora al día y un olvido de 24 h al mes</td><td>unos 90 €</td></tr>
+          <tr><th scope="row">Despistados</th><td>2 horas al día y un olvido de 24 h al mes</td><td>unos 200 €</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sc-ancho">Con huéspedes cuidadosos el ahorro no paga la cuota; lo que compras es saber qué pasa en la vivienda. Por eso no te damos una promesa: el panel te enseña cada mes lo que has ahorrado de verdad.</p>
+    <p class="sc-fuentes">Fuentes: un estudio en habitaciones de hotel midió un 30 % menos de consumo de climatización con control automático (<a href="https://www.mdpi.com/1996-1073/19/20/4886" rel="noopener">Energies, oct. 2026</a>); el Departamento de Energía de EE. UU. da entre un 10 y un 30 % (<a href="https://www1.eere.energy.gov/buildings/publications/pdfs/alliances/creea_guest_room_occupancy-based_controls_report.pdf" rel="noopener">PNNL, 2012</a>). Precio de la luz entre 0,13 y 0,25 €/kWh según tarifa (<a href="https://www.menosdeluz.com/compania-luz-barata" rel="noopener">diciembre 2026</a>). Las horas de terraza abierta son supuestos nuestros.</p>
+  </div>
+</section>
+
+<section class="sc-bloque sc-bloque-claro" id="precio" aria-labelledby="t-precio">
+  <div class="sc-wrap">
+    <h2 id="t-precio">Precio</h2>
+    <div class="sc-precios">
+      <div class="sc-precio sc-precio-principal">
+        <h3>Primer aire de la vivienda</h3>
+        <p class="sc-cifra"><b>149 €</b> instalación</p>
+        <p class="sc-cifra"><b>6,90 €</b> al mes</p>
+        <ul class="sc-lista">
+          <li>Relé, sensor de puerta, instalación y configuración</li>
+          <li>Panel web, avisos por email e informe mensual</li>
+          <li>Ajustes y reparación a distancia</li>
+        </ul>
+      </div>
+      <div class="sc-precio">
+        <h3>Cada aire más en la misma vivienda</h3>
+        <p class="sc-cifra"><b>99 €</b> instalación</p>
+        <p class="sc-cifra"><b>3,90 €</b> al mes</p>
+        <p>Instalado en la misma visita, con todo lo anterior.</p>
+      </div>
+      <div class="sc-precio sc-precio-flota">
+        <h3>Gestoras y propietarios con varias viviendas</h3>
+        <p>Precio por volumen, un solo panel para todas las viviendas y avisos a tu equipo.</p>
+        <a class="sc-enlace" href="https://wa.me/34679325222?text=Hola%2C%20soy%20gestora%20y%20quiero%20presupuesto%20de%20Smart%20Clima">Pedir presupuesto de flota</a>
+      </div>
+    </div>
+    <p class="sc-nota">Precios sin IGIC. Sin permanencia: si lo das de baja, el aire sigue funcionando como siempre.</p>
+  </div>
+</section>
+
+<section class="sc-bloque" aria-labelledby="t-faq">
+  <div class="sc-wrap sc-faq">
+    <h2 id="t-faq">Preguntas</h2>
+    <details><summary>¿Funciona con mi aire?</summary><p>Con la mayoría de splits. Antes de instalar comprobamos que tu aparato vuelve a encenderse solo cuando recupera la corriente (casi todos lo hacen). Si el tuyo no lo hace, te lo decimos y no lo instalamos.</p></details>
+    <details><summary>¿Y si la puerta es corredera?</summary><p>Funciona igual. El sensor va en el marco y detecta la hoja que se mueve.</p></details>
+    <details><summary>¿Molesta al huésped?</summary><p>No. Puede abrir la terraza para salir un momento sin que pase nada. Solo se corta si se queda abierta más de un minuto, y al cerrar vuelve solo.</p></details>
+    <details><summary>¿Qué pasa si se va internet?</summary><p>El aire sigue funcionando con la puerta: esa decisión se toma en el relé, sin internet. Solo dejas de ver el panel hasta que vuelve, y te avisamos si la desconexión dura.</p></details>
+    <details><summary>¿Hace falta obra?</summary><p>No. El relé va en la línea del aire, dentro de una caja o del propio aparato, y el sensor se pega en la puerta. Suele llevar menos de una hora.</p></details>
+    <details><summary>¿Cuánto dura la pila del sensor?</summary><p>Te avisamos cuando baja, con tiempo para cambiarla. Es una pila de botón de las que venden en cualquier tienda.</p></details>
+  </div>
+</section>
+
+<section class="sc-cierre" aria-labelledby="t-cierre">
+  <div class="sc-wrap">
+    <h2 id="t-cierre">¿Cuántos aires tiene tu vivienda?</h2>
+    <p>Dínoslo por WhatsApp y te decimos el precio cerrado y el día de instalación.</p>
+    <div class="sc-acciones">
+      <a class="btn btn-accion" href="https://wa.me/34679325222?text=Hola%2C%20quiero%20Smart%20Clima%20para%20mi%20vivienda%20vacacional">Escribir por WhatsApp</a>
+      <a class="sc-enlace" href="tel:+34679325222">Llamar al 679 32 52 22</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+
+    <div class="foot-top">
+      <div class="foot-marca">
+        <img src="assets/img/logo-okservice.png" alt="#Okservice.es" width="316" height="159" loading="lazy">
+        <p>Electricista autorizado en Tenerife Sur. Averías urgentes los 7 días, con el precio dicho antes de salir.</p>
+        <ul class="foot-atajos">
+          <li><a href="https://okservice.es/tarifas" rel="noopener">Tarifa completa de servicios 2026</a></li>
+          <li><a href="https://okservice.es/calculadora-precio-electricista-tenerife" rel="noopener">Calcular mi presupuesto</a></li>
+          <li><a href="tel:+34679325222"><strong>679 32 52 22</strong></a></li>
+        </ul>
+        <ul class="foot-redes">
+          <li><a href="https://www.facebook.com/okservice.es/" rel="noopener" aria-label="Facebook"><svg class="ico-mini" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.15 8.44 9.94v-7H7.9v-2.9h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.78-1.63 1.57v1.89h2.78l-.45 2.9h-2.33v7A9.99 9.99 0 0 0 22 12.06Z"/></svg> Facebook</a></li>
+          <li><a href="https://www.instagram.com/okservicees" rel="noopener" aria-label="Instagram"><svg class="ico-mini" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9a3.8 3.8 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16Zm0 5.68a4.16 4.16 0 1 0 0 8.32 4.16 4.16 0 0 0 0-8.32Zm0 6.86a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4Zm5.3-7.02a.97.97 0 1 1-1.95 0 .97.97 0 0 1 1.95 0Z"/></svg> Instagram</a></li>
+          <li><a href="https://maps.app.goo.gl/BDSwWZNTcF85Ssdz9" rel="noopener" aria-label="Google Maps"><svg class="ico-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5.2-8 12-8 12s-8-6.8-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg> Google Maps</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-cols">
+        <div>
+          <h2>Servicios</h2>
+          <ul>
+            <li><a href="https://okservice.es/averias-electricas-tenerife">Averías eléctricas urgentes</a></li>
+            <li><a href="https://okservice.es/servicios/boletin-electrico-cie-tenerife">Boletín eléctrico (CIE)</a></li>
+            <li><a href="https://okservice.es/servicios/reformas-electricas-tenerife">Cuadros eléctricos y potencia</a></li>
+            <li><a href="https://okservice.es/puntos-recarga-vehiculos-electricos-tenerife">Puntos de recarga (IRVE)</a></li>
+            <li><a href="https://okservice.es/servicios/energias-renovables-tenerife">Fotovoltaica y autoconsumo</a></li>
+            <li><a href="https://okservice.es/servicios/mantenimiento-preventivo-electrico-tenerife">Mantenimiento preventivo</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Ayuntamientos de la zona</h2>
+          <ul class="foot-botones">
+          <li><a class="foot-btn" href="https://www.granadilladeabona.org/" aria-label="Ayuntamiento de Granadilla de Abona" rel="noopener" target="_blank">Granadilla de Abona<svg class="ico-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/></svg></a></li>
+          <li><a class="foot-btn" href="https://www.arona.org/" aria-label="Ayuntamiento de Arona" rel="noopener" target="_blank">Arona<svg class="ico-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/></svg></a></li>
+          <li><a class="foot-btn" href="https://www.adeje.es/index.php" aria-label="Ayuntamiento de Adeje" rel="noopener" target="_blank">Adeje<svg class="ico-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/></svg></a></li>
+          <li><a class="foot-btn" href="https://www.sanmigueldeabona.es/" aria-label="Ayuntamiento de San Miguel de Abona" rel="noopener" target="_blank">San Miguel de Abona<svg class="ico-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/></svg></a></li>
+          <li><a class="foot-btn" href="https://www.ayuntamientodearico.com/" aria-label="Ayuntamiento de Arico" rel="noopener" target="_blank">Arico<svg class="ico-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/></svg></a></li>
+          <li><a class="foot-btn" href="https://www.guiadeisora.org/corp/" aria-label="Ayuntamiento de Guía de Isora" rel="noopener" target="_blank">Guía de Isora<svg class="ico-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/></svg></a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Normativa y recursos de interés</h2>
+          <ul class="foot-botones">
+          <li><a class="foot-btn" href="https://www.boe.es/buscar/doc.php?id=BOE-A-2002-18099" rel="noopener" target="_blank">REBT – Reglamento Electrotécnico de Baja Tensión (BOE)<svg class="ico-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/></svg></a></li>
+          <li><a class="foot-btn" href="https://www.idae.es/" rel="noopener" target="_blank">IDAE – Eficiencia energética y ayudas<svg class="ico-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/></svg></a></li>
+          <li><a class="foot-btn" href="https://www.gobiernodecanarias.org/boc/2009/230/boc-2009-230-003.pdf" rel="noopener" target="_blank">Puesta en servicio de instalaciones eléctricas en Canarias (BOC)<svg class="ico-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/></svg></a></li>
+          <li><a class="foot-btn" href="https://www.usuarioelectricocanarias.com/modules.php?mod=portal&amp;file=ver_contenido&amp;id=T0E9PQ==" rel="noopener" target="_blank">Portal del usuario eléctrico de Canarias<svg class="ico-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/></svg></a></li>
+          <li><a class="foot-btn" href="https://www.edistribucion.com/es/servicios.html" rel="noopener" target="_blank">e-distribución – Compañía distribuidora<svg class="ico-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/></svg></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot-zonas">
+      <h2>Dónde trabajamos</h2>
+      <ul class="foot-lista-zonas">
+        <li><a href="https://okservice.es/electricista-granadilla-abona">Granadilla de Abona</a></li>
+        <li><a href="https://okservice.es/electricista-san-miguel-abona">San Miguel de Abona</a></li>
+        <li><a href="https://okservice.es/electricista-el-medano">El Médano</a></li>
+        <li><a href="https://okservice.es/electricista-vilaflor">Vilaflor</a></li>
+        <li><a href="https://okservice.es/electricista-los-cristianos">Los Cristianos</a></li>
+        <li><a href="https://okservice.es/electricista-arona">Arona</a></li>
+        <li><a href="https://okservice.es/electricista-las-americas">Playa de Las Américas</a></li>
+        <li><a href="https://okservice.es/electricista-costa-adeje">Costa Adeje</a></li>
+        <li><a href="https://okservice.es/electricista-la-caleta">La Caleta</a></li>
+        <li><a href="https://okservice.es/electricista-adeje">Adeje</a></li>
+        <li><a href="https://okservice.es/electricista-playa-paraiso">Playa Paraíso</a></li>
+        <li><a href="https://okservice.es/electricista-playa-san-juan">Playa San Juan</a></li>
+        <li><a href="https://okservice.es/electricista-guia-isora">Guía de Isora</a></li>
+        <li><a href="https://okservice.es/electricista-santiago-del-teide">Santiago del Teide</a></li>
+        <li><a href="https://okservice.es/electricista-las-chafiras">Las Chafiras</a></li>
+        <li><a href="https://okservice.es/electricista-aldea-blanca">La Aldea Blanca</a></li>
+        <li><a href="https://okservice.es/electricista-llano-del-camello">Llano del Camello</a></li>
+        <li><a href="https://okservice.es/electricista-san-blas">San Blas</a></li>
+        <li><a href="https://okservice.es/electricista-costa-del-silencio">Costa del Silencio</a></li>
+        <li><a href="https://okservice.es/electricista-palm-mar">Palm-Mar</a></li>
+        <li><a href="https://okservice.es/electricista-fanabe">Fañabé</a></li>
+        <li><a href="https://okservice.es/electricista-torviscas">Torviscas</a></li>
+        <li><a href="https://okservice.es/electricista-callao-salvaje">Callao Salvaje</a></li>
+        <li><a href="https://okservice.es/electricista-abades">Abades</a></li>
+        <li><a href="https://okservice.es/electricista-tenerife-sur">Tenerife Sur</a></li>
+      </ul>
+    </div>
+
+    <div class="legal">
+      <p class="foot-corazon">Hecho en Tenerife con <svg class="ico-corazon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.7s-7.6-4.9-9.3-9A5 5 0 0 1 12 6.4a5 5 0 0 1 9.3 5.3c-1.7 4.1-9.3 9-9.3 9Z"/></svg></p>
+      <p><strong>Instalador autorizado nº 25094</strong> · Granadilla de Abona, Tenerife · <a href="tel:+34679325222">679 32 52 22</a></p>
+      <p>El titular del registro de instalador de baja tensión nº 25094 es José Antonio Vergara.</p>
+      <p>Copyright © VILLVERG SOLUCIONES INTEGRALES SL · NIF B19430115 · C/ Mencey Anaga 23, portal 1-19, 38639 San Miguel de Abona</p>
+      <p>En Canarias no se aplica IVA: las operaciones llevan IGIC.</p>
+      <p class="foot-legales">
+        <a href="https://okservice.es/condiciones" rel="noopener">Condiciones</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://okservice.es/cookie-policy" rel="noopener">Política de cookies</a>
+      </p>
+    </div>
+
+  </div>
+</footer>
+<script>
+/* Demo de Smart Clima: la misma lógica que el programa del relé (aire-puerta.js), con el tiempo ×20. */
+(function () {
+  'use strict';
+  var X = 20, ESPERA_ABIERTA = 60, MIN_APAGADO = 180, ESPERA_CERRADA = 5, W = 1020, EUR_KWH = 0.20;
+  var salon = document.querySelector('.sc-salon');
+  var boton = document.getElementById('b-puerta');
+  if (!salon || !boton) return;
+  var dAire = document.getElementById('d-aire'), dPuerta = document.getElementById('d-puerta');
+  var dAhorro = document.getElementById('d-ahorro'), dEstado = document.getElementById('d-estado');
+  var dEventos = document.getElementById('d-eventos');
+
+  var t = 0;               // segundos simulados
+  var abierta = false, aire = 'on', tAbre = 0, tCorte = 0, tCierre = 0, kwh = 0;
+  var fmt = function (n, d) { return n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+  var hora = function () {
+    var s = 20 * 3600 + 15 * 60 + Math.floor(t); // la demo empieza a las 20:15
+    var h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  };
+  function evento(txt) {
+    var li = document.createElement('li');
+    li.textContent = hora() + '  ' + txt;
+    dEventos.insertBefore(li, dEventos.firstChild);
+  }
+  function pintar() {
+    salon.dataset.aire = aire;
+    salon.dataset.puerta = abierta ? 'abierta' : 'cerrada';
+    dPuerta.textContent = abierta ? 'Abierta' : 'Cerrada';
+    boton.textContent = abierta ? 'Cerrar la terraza' : 'Abrir la terraza';
+    if (aire === 'on') {
+      dAire.textContent = 'Encendido · ' + fmt(W, 0) + ' W';
+      dEstado.textContent = abierta
+        ? 'Terraza abierta. Si sigue así ' + Math.max(0, Math.ceil(ESPERA_ABIERTA - (t - tAbre))) + ' s más, el aire se apaga.'
+        : 'El huésped está dentro con el aire puesto.';
+    } else {
+      dAire.textContent = 'Apagado · 0 W';
+      var falta = Math.max(0, Math.ceil(Math.max(MIN_APAGADO - (t - tCorte), ESPERA_CERRADA - (t - tCierre))));
+      dEstado.textContent = abierta
+        ? 'Aire apagado: no se enfría la calle. Cierra la terraza para que vuelva.'
+        : 'Terraza cerrada. El aire vuelve en ' + falta + ' s (3 minutos mínimo por el compresor).';
+    }
+    dAhorro.textContent = fmt(kwh, 3) + ' kWh · ' + fmt(kwh * EUR_KWH, 2) + ' €';
+  }
+  boton.addEventListener('click', function () {
+    abierta = !abierta;
+    if (abierta) { tAbre = t; evento('Terraza abierta'); }
+    else { tCierre = t; evento('Terraza cerrada'); }
+    if (aire !== 'on') aire = abierta ? 'off' : 'espera';
+    pintar();
+  });
+  setInterval(function () {
+    t += X / 4;
+    if (aire === 'on' && abierta && t - tAbre >= ESPERA_ABIERTA) {
+      aire = 'off'; tCorte = t; evento('Aire apagado por la terraza');
+    } else if (aire !== 'on') {
+      kwh += (W / 1000) * (X / 4) / 3600;
+      if (!abierta && t - tCorte >= MIN_APAGADO && t - tCierre >= ESPERA_CERRADA) {
+        aire = 'on'; evento('Aire encendido de nuevo · ' + Math.round((t - tCorte) / 60) + ' min apagado');
+      }
+    }
+    pintar();
+  }, 250);
+  pintar();
+})();
+</script>
+</body>
+</html>
